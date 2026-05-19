@@ -1,0 +1,52 @@
+steps:
+  # Build main app
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['build', '-t', 'gcr.io/$PROJECT_ID/jtcrm-web:$COMMIT_SHA', '.']
+
+  # Build scraper
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['build', '-t', 'gcr.io/$PROJECT_ID/jtcrm-scraper:$COMMIT_SHA', './scraper']
+
+  # Push images
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['push', 'gcr.io/$PROJECT_ID/jtcrm-web:$COMMIT_SHA']
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['push', 'gcr.io/$PROJECT_ID/jtcrm-scraper:$COMMIT_SHA']
+
+  # Deploy web app
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - jtcrm-web
+      - --image=gcr.io/$PROJECT_ID/jtcrm-web:$COMMIT_SHA
+      - --region=us-east1
+      - --platform=managed
+      - --add-cloudsql-instances=$PROJECT_ID:us-east1:jtcrm-db
+      - --set-env-vars=NODE_ENV=production
+      - --min-instances=1
+      - --max-instances=10
+      - --memory=1Gi
+
+  # Deploy scraper
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - jtcrm-scraper
+      - --image=gcr.io/$PROJECT_ID/jtcrm-scraper:$COMMIT_SHA
+      - --region=us-east1
+      - --platform=managed
+      - --add-cloudsql-instances=$PROJECT_ID:us-east1:jtcrm-db
+      - --memory=2Gi
+      - --cpu=2
+      - --no-allow-unauthenticated
+
+images:
+  - 'gcr.io/$PROJECT_ID/jtcrm-web:$COMMIT_SHA'
+  - 'gcr.io/$PROJECT_ID/jtcrm-scraper:$COMMIT_SHA'
+
+options:
+  logging: CLOUD_LOGGING_ONLY
