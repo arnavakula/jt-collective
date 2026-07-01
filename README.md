@@ -81,6 +81,76 @@ These items are deferred for you to address later:
 - [ ] The audit viewer doesn't expose a user filter dropdown (it accepts `?user_id=` directly via deep-link). If JT/Turner want to slice by operator, add a user-select chip group in `components/audit/AuditFilters.tsx` backed by `/api/users`.
 - [ ] After deploying, set `NEXT_PUBLIC_APP_URL` and rebuild — anywhere we hard-code `https://www.fltreasurehunt.gov/...` deep links is fine, but anything that depends on the app's own URL (invite emails, agreement download links) needs it.
 
+## Pending setup (post Prompt 11 — Bulk import & IDI verification)
+
+Adds: bulk lead import, an IDI export/import round-trip, and heir-addressed letters.
+New flow reuses the status machine: `scraped → enriching` (exported to IDI) `→ ready` (IDI
+results imported = verified). Admin UI at **/import**. These items are deferred for you:
+
+- [ ] Apply migration `lib/migrations/004_idi_verification.sql` (adds `heir_name`,
+  `heir_relationship`, `verified_at`, `verification_source` to `leads`). Re-run the migration
+  script. **Note:** `npx ts-node` defaults to ESM here (the project is `module: esnext`) and
+  fails on extensionless imports — prefix migration/seed/script runs with
+  `TS_NODE_COMPILER_OPTIONS='{"module":"commonjs","moduleResolution":"node"}'`.
+- [ ] **Confirm the real IDI formats against a vendor sample.** The export layout lives in
+  `lib/idi/export.ts` (`IDI_COLUMNS`) and the importer's accepted headers in
+  `lib/import/columns.ts` (`HEADER_ALIASES`). Adapting to IDI's real headers is an edit there —
+  no other code changes. Mapping was built from `reference/JT Collective Operations System .xlsx`
+  (`APPROVED_IMPORT` / `Leads- Outreach`), and `scripts/test-import.ts` asserts it still parses.
+- [ ] **Confidence scale is an assumption.** IDI's score came back numeric (observed 2–4). We
+  bucket `>=4 → HIGH`, `3 → MID`, `<=2 → LOW` via `CONFIDENCE_HIGH_MIN` / `CONFIDENCE_MID_MIN`
+  in `lib/import/columns.ts`. Confirm the true range (1–5?) and adjust.
+- [ ] **IDI output assumed to be a single `.xlsx`/`.csv`.** If IDI actually returns a *folder*
+  (zip), add unzip handling to the import path (e.g. `adm-zip`/`jszip` feeding `parseSheet` per
+  file). The importer currently rejects non-spreadsheet uploads.
+- [ ] **Letter templates must use `{Recipient Name}`** to address the heir (falls back to the
+  owner when no heir). The seed templates were updated, but any templates already saved in the
+  DB still say `{Owner Name}` — edit them in Letters → Templates (compliance gate still applies).
+- [ ] `owner_city` is parsed from import sheets but **not stored** (no column on `leads`; city is
+  usually already in the address). Add a column if you need it as a discrete field.
+- [ ] Test the round-trip without the vendor: export Scraped leads at /import → run
+  `TS_NODE_COMPILER_OPTIONS=... npx ts-node --transpile-only scripts/fake-idi-return.ts` →
+  upload the generated file via "Import IDI results" → confirm leads reach `ready` with heir +
+  confirmed address, then run cadence and confirm the PDF is addressed to the heir.
+- [ ] Behavior notes / assumptions baked in: import **upserts** and never downgrades a lead's
+  status; base fields (value, property_type, …) are filled only when currently empty, while
+  enrichment fields (confirmed_address, heir_name, confidence) overwrite; bulk import auto-creates
+  a grouping batch (`IMPORT-YYYYMMDD-XXXX`) and lands rows as `ready` when a confirmed address is
+  present, else `scraped`. The IDI **export uses POST** (not a GET link) so a browser prefetch
+  can't trigger the `scraped → enriching` transition; the UI downloads from the response blob.
+- [ ] (Deferred, tracked separately) Rotate the secrets committed in `env.yaml` and move them to
+  Secret Manager / `.gitignore`.
+
+## Pending setup (post Prompt 12 — Ops workbook migration)
+
+Adds the **Migrate operations workbook** flow (`/import` top card → `POST /api/import/workbook`,
+`lib/import/workbook.ts`) that ingests the multi-tab JT ops spreadsheet. Migration of the initial
+workbook was run against prod: **1,541 leads, 11 batches (1,420 leads linked), 954 letter_sends,
+19 calls.** Re-running is idempotent. What was intentionally left out / still open:
+
+- [ ] **Client / claims tabs were NOT migrated.** `Active Clients` and `Closed- Paid` are empty
+  templates; `Claims Tracker` has 2 rows but no name/phone/amount and no account number, so they
+  can't be linked to a lead (`agreements.lead_id` is required). If those 2 claims matter, enter
+  them by hand once the matching lead is identified. `Revenue Dashboard` / `Audit Check` are
+  computed — never migrate them.
+- [ ] **19 imported calls have `lead_id = NULL`** (Call Log has no account number and the leads have
+  no `confirmed_phone` to match on). The client name/phone/outcome are preserved in `calls.notes`.
+  Re-link them to leads manually if needed.
+- [ ] Imported calls are attributed to the **importing admin** (`answered_by`), `line='other'`,
+  `call_direction='outbound'` — adjust if you need accurate attribution.
+- [ ] **Confidence bucketing is still an assumption** (`CONFIDENCE_HIGH_MIN`/`MID_MIN` in
+  `lib/import/columns.ts`): numeric `≥4 HIGH, 3 MID, ≤2 LOW`, plus best-effort free-text mapping
+  ("TOP TIER"→HIGH, "mid high"→MID, grades A/B/C). Revisit if the buckets look wrong in the UI.
+- [ ] **Heir/deceased parsing from the `notes` column** (`deriveHeirFromNotes`) is heuristic — it
+  moves 2–4 word name-like notes into `heir_name` and flags "Deceased". Spot-check a sample of the
+  282 leads that got an heir; fix outliers via the lead detail page.
+- [ ] `tsconfig.json` now sets `"baseUrl": "."` (needed so `ts-node -r tsconfig-paths/register`
+  resolves `@/*` in scripts). Run the fixture test with:
+  `TS_NODE_COMPILER_OPTIONS='{"module":"commonjs","moduleResolution":"node"}' npx ts-node --transpile-only -r tsconfig-paths/register scripts/test-import.ts`
+- [ ] Skipped tabs (documented, do not re-add): `Leads- Outreach` and `LEADS_MASTER` (lossless
+  copies of Research), `LETTER_CADENCE_TRACKER` / `SEND_NOW` / `Due Soon` (derived views the
+  cadence engine recomputes).
+
 ## Deploy on Vercel
 
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.

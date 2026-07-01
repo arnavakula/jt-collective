@@ -4,9 +4,10 @@ import { getClient, query } from '@/lib/db';
 import { logAction } from '@/lib/audit';
 import { getRequestIp } from '@/lib/request-ip';
 import { generateLetterPDF } from '@/lib/pdf/letter';
+import { recipientName, type LetterLead } from '@/lib/letters/substitute';
 import { generateBatchPDF } from '@/lib/pdf/batch';
 import { uploadFile, getSignedUrl } from '@/lib/storage';
-import type { Lead, LetterSend, LetterTemplate, LetterTemplateType, LeadStatus } from '@/types';
+import type { LetterSend, LetterTemplate, LetterTemplateType, LeadStatus } from '@/types';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -19,6 +20,8 @@ type Row = LetterSend & {
   lead_confirmed_address: string | null;
   lead_property_type: string | null;
   lead_reported_by: string | null;
+  lead_heir_name: string | null;
+  lead_heir_relationship: string | null;
 };
 
 const NEXT_STATUS: Record<LetterTemplateType, LeadStatus> = {
@@ -51,7 +54,9 @@ export async function POST(request: Request): Promise<NextResponse> {
         l.owner_name AS lead_owner_name,
         l.confirmed_address AS lead_confirmed_address,
         l.property_type AS lead_property_type,
-        l.reported_by AS lead_reported_by
+        l.reported_by AS lead_reported_by,
+        l.heir_name AS lead_heir_name,
+        l.heir_relationship AS lead_heir_relationship
      FROM letter_sends ls
      JOIN letter_templates t ON t.id = ls.template_id
      JOIN leads l ON l.id = ls.lead_id
@@ -90,18 +95,20 @@ export async function POST(request: Request): Promise<NextResponse> {
   // Render individual letter PDFs in parallel.
   const entries = await Promise.all(
     rows.map(async (r) => {
-      const lead: Pick<Lead, 'owner_name' | 'confirmed_address' | 'property_type' | 'reported_by'> = {
+      const lead: LetterLead = {
         owner_name: r.lead_owner_name,
         confirmed_address: r.lead_confirmed_address,
         property_type: r.lead_property_type,
         reported_by: r.lead_reported_by,
+        heir_name: r.lead_heir_name,
+        heir_relationship: r.lead_heir_relationship,
       };
       const tpl: Pick<LetterTemplate, 'body_html'> = { body_html: r.template_body };
       const pdfBytes = await generateLetterPDF(lead, tpl, generatedAt);
       return {
         row: r,
         entry: {
-          recipientName: r.lead_owner_name,
+          recipientName: recipientName(lead),
           templateName: r.template_name,
           pdfBytes,
         },

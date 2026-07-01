@@ -18,7 +18,7 @@ const LETTER_TEMPLATES = [
     cadence_day: 0,
     subject: 'Important notice regarding unclaimed property',
     body_html:
-      '<p>Dear {Owner Name},</p><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Placeholder first-notice body — edit in the Templates UI before sending.</p>',
+      '<p>Dear {Recipient Name},</p><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Placeholder first-notice body — edit in the Templates UI before sending. This concerns property reported under the name {Owner Name}.</p>',
   },
   {
     name: 'Second Notice',
@@ -26,7 +26,7 @@ const LETTER_TEMPLATES = [
     cadence_day: 14,
     subject: 'Second notice regarding unclaimed property',
     body_html:
-      '<p>Dear {Owner Name},</p><p>Lorem ipsum dolor sit amet — placeholder second-notice body.</p>',
+      '<p>Dear {Recipient Name},</p><p>Lorem ipsum dolor sit amet — placeholder second-notice body. This concerns property reported under the name {Owner Name}.</p>',
   },
   {
     name: 'Final Notice',
@@ -34,7 +34,7 @@ const LETTER_TEMPLATES = [
     cadence_day: 28,
     subject: 'Final notice regarding unclaimed property',
     body_html:
-      '<p>Dear {Owner Name},</p><p>Lorem ipsum dolor sit amet — placeholder final-notice body.</p>',
+      '<p>Dear {Recipient Name},</p><p>Lorem ipsum dolor sit amet — placeholder final-notice body. This concerns property reported under the name {Owner Name}.</p>',
   },
 ];
 

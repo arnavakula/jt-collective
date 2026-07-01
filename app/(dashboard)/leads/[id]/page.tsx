@@ -313,6 +313,28 @@ function OverviewTab({
             </Field>
           </dl>
         </Card>
+
+        <Card>
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-semibold text-gray-900">Heir / current contact</h2>
+            {lead.verified_at && (
+              <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-700">
+                Verified{lead.verification_source ? ` · ${lead.verification_source.toUpperCase()}` : ''}
+              </span>
+            )}
+          </div>
+          <p className="mt-1 text-xs text-gray-500">
+            From IDI / import. Letters are addressed to the heir when set, otherwise the owner.
+          </p>
+          <dl className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-y-3 text-sm">
+            <Field label="Heir name">
+              <InlineEdit leadId={lead.id} field="heir_name" value={lead.heir_name} />
+            </Field>
+            <Field label="Relationship">
+              <InlineEdit leadId={lead.id} field="heir_relationship" value={lead.heir_relationship} />
+            </Field>
+          </dl>
+        </Card>
       </div>
 
       <div className="space-y-4">

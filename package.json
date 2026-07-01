@@ -21,7 +21,8 @@
     "pg": "^8.20.0",
     "react": "^18",
     "react-dom": "^18",
-    "uuid": "^14.0.0"
+    "uuid": "^14.0.0",
+    "xlsx": "^0.18.5"
   },
   "devDependencies": {
     "@types/bcryptjs": "^2.4.6",

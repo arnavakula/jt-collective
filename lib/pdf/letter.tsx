@@ -1,7 +1,7 @@
 import { createElement } from 'react';
 import { Document, Page, Text, View, StyleSheet, renderToBuffer } from '@react-pdf/renderer';
-import type { Lead, LetterTemplate } from '@/types';
-import { substituteFields, bodyToParagraphs } from '@/lib/letters/substitute';
+import type { LetterTemplate } from '@/types';
+import { substituteFields, bodyToParagraphs, recipientName, type LetterLead } from '@/lib/letters/substitute';
 
 const styles = StyleSheet.create({
   page: {
@@ -54,7 +54,7 @@ function formatLetterDate(d: Date): string {
 }
 
 function buildLetterDocument(
-  lead: Pick<Lead, 'owner_name' | 'confirmed_address' | 'property_type' | 'reported_by'>,
+  lead: LetterLead,
   template: Pick<LetterTemplate, 'body_html'>,
   generatedAt?: Date
 ) {
@@ -62,6 +62,7 @@ function buildLetterDocument(
   const paragraphs = bodyToParagraphs(merged);
   const addressLines = (lead.confirmed_address ?? '').split(/\n|, /).map((s) => s.trim()).filter(Boolean);
   const dateStr = formatLetterDate(generatedAt ?? new Date());
+  const toName = recipientName(lead);
 
   return createElement(
     Document,
@@ -80,7 +81,7 @@ function buildLetterDocument(
       createElement(
         View,
         { style: styles.recipient },
-        createElement(Text, { style: styles.recipientLine }, lead.owner_name),
+        createElement(Text, { style: styles.recipientLine }, toName),
         ...addressLines.map((line, i) =>
           createElement(Text, { key: i, style: styles.recipientLine }, line)
         )
@@ -103,7 +104,7 @@ function buildLetterDocument(
 }
 
 export async function generateLetterPDF(
-  lead: Pick<Lead, 'owner_name' | 'confirmed_address' | 'property_type' | 'reported_by'>,
+  lead: LetterLead,
   template: Pick<LetterTemplate, 'body_html'>,
   generatedAt?: Date
 ): Promise<Buffer> {

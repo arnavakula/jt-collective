@@ -12,6 +12,8 @@ const EDITABLE_FIELDS = [
   'notes',
   'status',
   'deceased',
+  'heir_name',
+  'heir_relationship',
 ] as const;
 type EditableField = (typeof EDITABLE_FIELDS)[number];
 

@@ -1,9 +1,19 @@
 import type { Lead } from '@/types';
 
-export function substituteFields(html: string, lead: Pick<Lead,
+export type LetterLead = Pick<Lead,
   'owner_name' | 'confirmed_address' | 'property_type' | 'reported_by'
->): string {
+> & Partial<Pick<Lead, 'heir_name' | 'heir_relationship'>>;
+
+/** Who the letter is addressed to: the IDI-identified heir/contact when present, else the owner. */
+export function recipientName(lead: LetterLead): string {
+  return lead.heir_name?.trim() || lead.owner_name;
+}
+
+export function substituteFields(html: string, lead: LetterLead): string {
   return html
+    .replace(/\{Recipient Name\}/g, recipientName(lead))
+    .replace(/\{Heir Name\}/g, lead.heir_name ?? '')
+    .replace(/\{Relationship\}/g, lead.heir_relationship ?? '')
     .replace(/\{Owner Name\}/g, lead.owner_name)
     .replace(/\{Confirmed Mailing Address\}/g, lead.confirmed_address ?? '')
     .replace(/\{Property Type\}/g, lead.property_type ?? '')

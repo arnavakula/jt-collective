@@ -13,6 +13,7 @@ import {
   Settings as SettingsIcon,
   ClipboardList,
   UserCircle,
+  Upload,
   LogOut,
   type LucideIcon,
 } from 'lucide-react';
@@ -30,6 +31,7 @@ const NAV: NavItem[] = [
   { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard, adminOnly: true },
   { label: 'Leads', href: '/leads', icon: Users },
   { label: 'Enrichment', href: '/enrichment', icon: Search },
+  { label: 'Import / IDI', href: '/import', icon: Upload, adminOnly: true },
   { label: 'Letters', href: '/letters', icon: Mail },
   { label: 'Calls', href: '/calls', icon: Phone },
   { label: 'Team', href: '/team', icon: UserCog, adminOnly: true },

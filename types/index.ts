@@ -78,9 +78,15 @@ export interface Lead {
   batch_id: string | null;
   assigned_to: string | null;
   notes: string | null;
+  heir_name: string | null;
+  heir_relationship: string | null;
+  verified_at: string | null;
+  verification_source: VerificationSource | null;
   created_at: string;
   updated_at: string;
 }
+
+export type VerificationSource = 'idi' | 'manual' | 'import';
 
 export type LetterTemplateType = 'first_notice' | 'second_notice' | 'final_notice';
 
