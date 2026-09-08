@@ -39,7 +39,7 @@ These steps are deferred until ready to run:
 - [ ] Verify `GCS_BUCKET_NAME` is set so batch PDFs upload to `print-batches/{date}-batch.pdf`. Without it, `lib/storage.ts` logs a warning and returns a `gs://unconfigured/...` URL.
 - [ ] Edit the seeded First/Second/Final Notice templates (Letters → Templates tab, admin only) to replace the placeholder Lorem ipsum bodies with production copy. The compliance gate blocks fee %, "contract", "recovery agreement", contingency, etc. (FL 717.135(6)).
 - [ ] Manual smoke test: queue a letter from a lead detail page → confirm it appears in Print Queue → "Generate PDF Batch" → confirm PDF downloads, lead advances to `mailed_1st`, and `letter_sends.status = 'printed'`.
-- [ ] Decide how `letter_sends.status` transitions from `printed` → `mailed`. The cadence engine's Day 14 / Day 28 / Day 42 logic keys off `status = 'mailed'` and `sent_at`, so without a "mark mailed" UI step the cascade won't fire. Either (a) add a button in the print queue / All Letters tab to mark printed sends as mailed, or (b) treat `printed` as equivalent to `mailed` and update the cadence SQL accordingly.
+- [x] **RESOLVED (Prompt 13):** `letter_sends.status` now transitions `printed → mailed` via the **Awaiting mailing** section on the Letters → Print Queue tab (`components/letters/AwaitingMailingClient.tsx` → `POST /api/letters/mark-mailed`). Marking mailed re-stamps `sent_at = NOW()` so the cadence's Day 14 / 28 / 42 logic counts from the actual mail date. This is a manual confirmation step (an operator clicks "Mark as mailed" after a batch goes out) — the cadence cascade does not advance until they do. No auto-timeout/reminder exists yet if they forget.
 
 ## Pending setup (post Prompt 08 — Calls & Callback Triage)
 

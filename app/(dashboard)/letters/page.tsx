@@ -8,6 +8,7 @@ import { Table, THead, TBody, TR, TH, TD } from '@/components/ui/Table';
 import { Badge } from '@/components/ui/Badge';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { PrintQueueClient, type QueueRow } from '@/components/letters/PrintQueueClient';
+import { AwaitingMailingClient, type AwaitingRow } from '@/components/letters/AwaitingMailingClient';
 import { TemplatesList } from '@/components/letters/TemplatesList';
 import { formatDate } from '@/lib/format';
 import type { LetterSendStatus, LetterTemplate, LetterTemplateType } from '@/types';
@@ -75,6 +76,7 @@ export default async function LettersPage({ searchParams }: { searchParams: Sear
 
 async function PrintQueueSection() {
   let rows: QueueRow[] = [];
+  let printed: AwaitingRow[] = [];
   let dbError: string | null = null;
   try {
     rows = await query<QueueRow>(
@@ -93,6 +95,19 @@ async function PrintQueueSection() {
        WHERE ls.status = 'queued'
        ORDER BY ls.queued_at ASC`
     );
+    printed = await query<AwaitingRow>(
+      `SELECT
+          ls.id,
+          ls.lead_id,
+          ls.sent_at,
+          t.name AS template_name,
+          l.owner_name
+       FROM letter_sends ls
+       JOIN letter_templates t ON t.id = ls.template_id
+       JOIN leads l ON l.id = ls.lead_id
+       WHERE ls.status = 'printed'
+       ORDER BY ls.sent_at ASC NULLS LAST`
+    );
   } catch (err) {
     dbError = (err as Error).message;
   }
@@ -105,17 +120,30 @@ async function PrintQueueSection() {
     );
   }
 
-  if (rows.length === 0) {
-    return (
-      <EmptyState
-        icon={Mail}
-        heading="No letters in queue"
-        subtext="When leads reach 'ready', the cadence engine queues a First Notice automatically."
-      />
-    );
-  }
+  return (
+    <div className="space-y-8">
+      <section className="space-y-3">
+        <h2 className="text-sm font-semibold text-gray-900">Print queue</h2>
+        {rows.length === 0 ? (
+          <EmptyState
+            icon={Mail}
+            heading="No letters in queue"
+            subtext="When leads reach 'ready', the cadence engine queues a First Notice automatically."
+          />
+        ) : (
+          <PrintQueueClient rows={rows} />
+        )}
+      </section>
 
-  return <PrintQueueClient rows={rows} />;
+      {printed.length > 0 && (
+        <section className="space-y-3">
+          <h2 className="text-sm font-semibold text-gray-900">Awaiting mailing</h2>
+          {/* key on the row set so selection re-seeds (select-all) after a partial mark + refresh */}
+          <AwaitingMailingClient key={printed.map((r) => r.id).join(',')} rows={printed} />
+        </section>
+      )}
+    </div>
+  );
 }
 
 type HistoryRow = {
@@ -252,7 +280,7 @@ async function AllLettersSection({ searchParams }: { searchParams: SearchParams 
                 </TD>
                 <TD className="text-gray-700">{r.template_name}</TD>
                 <TD>
-                  <Badge label={r.status} />
+                  <Badge status={r.status} />
                 </TD>
                 <TD className="text-gray-500 text-xs">{formatDate(r.queued_at)}</TD>
                 <TD className="text-gray-500 text-xs">{r.sent_at ? formatDate(r.sent_at) : '—'}</TD>

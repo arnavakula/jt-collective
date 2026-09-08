@@ -16,6 +16,10 @@ const STATUS_COLORS: Record<string, string> = {
   archived: 'bg-gray-100 text-gray-700',
   no_response: 'bg-gray-100 text-gray-700',
   deceased: 'bg-red-100 text-red-700',
+  // letter_sends statuses
+  queued: 'bg-gray-100 text-gray-700',
+  printed: 'bg-blue-100 text-blue-700',
+  mailed: 'bg-green-100 text-green-700',
 };
 
 const STATUS_LABELS: Record<string, string> = {
@@ -33,6 +37,10 @@ const STATUS_LABELS: Record<string, string> = {
   archived: 'Archived',
   no_response: 'No Response',
   deceased: 'Deceased',
+  // letter_sends statuses
+  queued: 'Queued',
+  printed: 'Printed',
+  mailed: 'Mailed',
 };
 
 export function Badge({

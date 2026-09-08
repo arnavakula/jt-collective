@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>JT Collective CRM — User Guide</title>
+<style>
+  @page { size: letter; margin: 20mm 18mm; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    color: #1f2937;
+    line-height: 1.55;
+    font-size: 11pt;
+    margin: 0;
+  }
+  h1 { font-size: 26pt; color: #312e81; margin: 0 0 4px; letter-spacing: -0.5px; }
+  h2 {
+    font-size: 15pt; color: #3730a3; margin: 26px 0 8px;
+    padding-bottom: 5px; border-bottom: 2px solid #e0e7ff;
+    page-break-after: avoid;
+  }
+  h3 { font-size: 12pt; color: #374151; margin: 16px 0 4px; page-break-after: avoid; }
+  h4 { font-size: 11pt; color: #4b5563; margin: 12px 0 2px; page-break-after: avoid; }
+  p { margin: 6px 0; }
+  ul, ol { margin: 6px 0 6px 0; padding-left: 22px; }
+  li { margin: 3px 0; }
+  strong { color: #111827; }
+  code, .ui {
+    font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+    font-size: 9.5pt; background: #f3f4f6; color: #3730a3;
+    padding: 1px 5px; border-radius: 4px;
+  }
+  a { color: #4338ca; text-decoration: none; }
+  section { page-break-inside: avoid; }
+  .lead { font-size: 11.5pt; color: #4b5563; margin: 8px 0 4px; }
+  .cover {
+    border-bottom: 3px solid #4338ca; padding-bottom: 18px; margin-bottom: 8px;
+  }
+  .cover .sub { color: #6b7280; font-size: 12pt; margin-top: 2px; }
+  .note {
+    background: #eff6ff; border-left: 4px solid #3b82f6;
+    padding: 8px 12px; margin: 10px 0; border-radius: 0 5px 5px 0;
+    font-size: 10.5pt; color: #1e3a5f;
+  }
+  .warn {
+    background: #fffbeb; border-left: 4px solid #f59e0b;
+    padding: 8px 12px; margin: 10px 0; border-radius: 0 5px 5px 0;
+    font-size: 10.5pt; color: #78350f;
+  }
+  .role {
+    display: inline-block; font-size: 8.5pt; font-weight: 700;
+    background: #ede9fe; color: #5b21b6; padding: 1px 7px;
+    border-radius: 10px; vertical-align: middle; margin-left: 4px;
+  }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 10pt; }
+  th, td { text-align: left; padding: 6px 9px; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
+  th { background: #f9fafb; color: #374151; font-weight: 600; border-bottom: 2px solid #d1d5db; }
+  .toc { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px 18px; margin: 14px 0 4px; }
+  .toc ol { columns: 2; column-gap: 32px; margin: 4px 0; }
+  .toc a { color: #374151; }
+  .pipeline { background:#f9fafb; border:1px solid #e5e7eb; border-radius:8px; padding:10px 16px; margin:8px 0; }
+  .quickref td:first-child { font-weight: 600; color:#374151; white-space: nowrap; }
+  .footer-note { margin-top: 28px; padding-top: 10px; border-top: 1px solid #e5e7eb; font-size: 9.5pt; color: #6b7280; }
+  .page-break { page-break-before: always; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <h1>JT Collective CRM</h1>
+  <div class="sub">User Guide — how to run the day-to-day workflow</div>
+</div>
+
+<p class="lead">A plain-language guide for the people who use the JT Collective CRM every day. It walks
+through each part of the app: what it's for, how to get to it, and what you can do there. No technical
+background needed.</p>
+
+<p>There are two kinds of users:</p>
+<ul>
+  <li><strong>Admin</strong> (JT and Turner) — can see and do everything.</li>
+  <li><strong>Employee</strong> — a focused view for daily lead work (Leads, Enrichment, Letters, Calls, Profile).</li>
+</ul>
+<p>Anything marked <span class="role">Admin only</span> is hidden from employee accounts.</p>
+
+<div class="toc">
+  <strong>Contents</strong>
+  <ol>
+    <li><a href="#s1">Signing in &amp; your account</a></li>
+    <li><a href="#s2">Getting around (the sidebar)</a></li>
+    <li><a href="#s3">Dashboard</a></li>
+    <li><a href="#s4">Leads</a></li>
+    <li><a href="#s5">Enrichment queue</a></li>
+    <li><a href="#s6">Import / IDI</a></li>
+    <li><a href="#s7">Letters &amp; cadence</a></li>
+    <li><a href="#s8">Calls &amp; callbacks</a></li>
+    <li><a href="#s9">Agreements &amp; claims</a></li>
+    <li><a href="#s10">Settings</a></li>
+    <li><a href="#s11">Audit log &amp; history</a></li>
+    <li><a href="#s12">Team / user management</a></li>
+    <li><a href="#s13">A note on the scraper</a></li>
+    <li><a href="#quick">Quick reference</a></li>
+  </ol>
+</div>
+
+<section id="s1">
+  <h2>1. Signing In and Your Account</h2>
+  <p><strong>What it's for:</strong> controls who can get into the system. Every account is personal, and the system times you out for security.</p>
+  <h3>Signing in</h3>
+  <ol>
+    <li>Open the app's web address. If you're not signed in, you land on the <strong>Sign in</strong> screen.</li>
+    <li>Enter your <strong>Email</strong> and <strong>Password</strong> (use <strong>Show / Hide</strong> to check what you typed).</li>
+    <li>Click <strong>Sign in</strong>.</li>
+  </ol>
+  <h3>First-time login / temporary password</h3>
+  <p>If your account was just created (or an admin reset your password), you're sent straight to a <strong>Set your password</strong> screen. Enter a <strong>new password</strong> (at least <strong>12 characters</strong>), confirm it, and click <strong>Save password</strong>.</p>
+  <div class="note"><strong>Note:</strong> You cannot skip this step. Until you set a personal password, you can't use the rest of the app.</div>
+  <h3>Sessions timing out</h3>
+  <p>For security you're signed in for about 30 minutes. While you're actively working, it quietly refreshes in the background, so normal work isn't interrupted. After a long idle period you'll be asked to sign in again.</p>
+  <h3>Your profile &amp; signing out</h3>
+  <p>Under <strong>Profile</strong> (bottom of the sidebar) you can update your name and change your password anytime. <strong>Sign out</strong> is at the bottom of the sidebar.</p>
+</section>
+
+<section id="s2">
+  <h2>2. Getting Around (the Sidebar)</h2>
+  <p>The dark bar down the left side is your main menu. What you see depends on your role.</p>
+  <table>
+    <tr><th>Menu item</th><th>Who sees it</th><th>What it's for</th></tr>
+    <tr><td><strong>Dashboard</strong></td><td>Admin only</td><td>Big-picture numbers and activity</td></tr>
+    <tr><td><strong>Leads</strong></td><td>Everyone</td><td>The master list of every property owner/lead</td></tr>
+    <tr><td><strong>Enrichment</strong></td><td>Everyone</td><td>Confirming addresses for new leads</td></tr>
+    <tr><td><strong>Import / IDI</strong></td><td>Admin only</td><td>Bulk-loading leads and the IDI verification round-trip</td></tr>
+    <tr><td><strong>Letters</strong></td><td>Everyone</td><td>Print queue, letter history, and templates</td></tr>
+    <tr><td><strong>Calls</strong></td><td>Everyone</td><td>Logging calls and working callbacks</td></tr>
+    <tr><td><strong>Team</strong></td><td>Admin only</td><td>Managing staff accounts</td></tr>
+    <tr><td><strong>Settings</strong></td><td>Admin only</td><td>Your representative / license details</td></tr>
+    <tr><td><strong>Audit Log</strong></td><td>Admin only</td><td>A permanent record of everything that happened</td></tr>
+    <tr><td><strong>Profile</strong></td><td>Everyone</td><td>Your own name and password</td></tr>
+  </table>
+  <p>Your name, role badge, and the <strong>Sign out</strong> button live at the very bottom.</p>
+</section>
+
+<section id="s3">
+  <h2>3. Dashboard <span class="role">Admin only</span></h2>
+  <p><strong>What it's for:</strong> a one-glance snapshot of the whole operation — how much money is in play, what needs doing today, and recent activity. (Employees are sent to the Leads page instead.)</p>
+  <h3>What the tiles mean</h3>
+  <ul>
+    <li><strong>Pipeline Value</strong> — total dollar value of all active leads (everything not closed, archived, dead, or deceased). The money still being chased.</li>
+    <li><strong>Active Leads</strong> — how many leads are still being worked.</li>
+    <li><strong>Letters Due Today</strong> — letters waiting to be printed today. Click to jump to the print queue.</li>
+    <li><strong>Pending Callbacks</strong> — phone follow-ups overdue or due today (overdue shows red). Click to jump to Calls.</li>
+  </ul>
+  <h3>Other sections</h3>
+  <ul>
+    <li><strong>Conversion funnel (last 30 days)</strong> — how recent leads move through the stages.</li>
+    <li><strong>Recent activity</strong> — the latest actions anyone took.</li>
+    <li><strong>Today's worklist</strong> — quick links to the Enrichment queue, Print queue, and Overdue callbacks, with counts.</li>
+  </ul>
+</section>
+
+<section id="s4">
+  <h2>4. Leads</h2>
+  <p><strong>What it's for:</strong> the heart of the system — every property owner you're trying to reunite with their unclaimed money. Everything else hangs off a lead.</p>
+  <h3>The Leads list</h3>
+  <p>A table of each lead's <strong>Owner</strong>, <strong>Property Type</strong>, <strong>Reported By</strong>, <strong>Value</strong>, <strong>Confidence</strong>, <strong>Status</strong>, <strong>Batch</strong>, and <strong>Created</strong> date.</p>
+  <ol>
+    <li><strong>Search</strong> — type an owner's name and click <strong>Search</strong>.</li>
+    <li><strong>Status filters</strong> — click the round status buttons to show only those; combine several; click again to turn off.</li>
+    <li><strong>Sort</strong> — click a column header (Owner, Value, Status, Created); click again to reverse.</li>
+    <li><strong>Clear all</strong> resets search and filters. <strong>Previous / Next</strong> page through results.</li>
+    <li>Click an <strong>owner's name</strong> to open the lead detail page.</li>
+  </ol>
+  <h3>The Lead Detail page</h3>
+  <p>Shows the person's name, value, and status, with six tabs:</p>
+  <ul>
+    <li><strong>Overview</strong> — property details; contact info (owner name, old address struck through, and editable <strong>Confirmed address</strong>, <strong>Confirmed phone</strong>, <strong>Confidence</strong>, and a <strong>Deceased</strong> toggle — click a value to edit, it saves on the spot); the <strong>Heir / current contact</strong> card (heir name + relationship, with a green <strong>Verified</strong> badge); the outreach timeline; a compliance panel; and auto-saving <strong>Notes</strong>.</li>
+    <li><strong>Letters</strong> — letters queued/printed for this lead.</li>
+    <li><strong>Calls</strong> — every call logged, with a <strong>Log a call</strong> button pre-filled to this lead.</li>
+    <li><strong>Documents</strong> — upload and view attached files.</li>
+    <li><strong>Agreement</strong> — create/manage the Recovery Agreement and claim (section 9).</li>
+    <li><strong>History</strong> — a plain-English timeline of everything that happened.</li>
+  </ul>
+  <div class="note"><strong>Who gets the letter:</strong> if a lead has an <strong>heir / current contact</strong> set, letters are addressed to the heir; otherwise to the owner.</div>
+  <h3>The lead status lifecycle</h3>
+  <p>A lead moves through these stages — most change automatically as you do the work:</p>
+  <div class="pipeline">
+    <strong>Scraped/Imported</strong> → <strong>Enriching</strong> (out with IDI) → <strong>Ready</strong> (address confirmed) →
+    <strong>1st Notice</strong> → <strong>2nd Notice</strong> → <strong>Final Notice</strong> →
+    <strong>Responded</strong> → <strong>Signed</strong> → <strong>Claim Filed</strong> → <strong>Paid</strong> → <strong>Closed/Archived</strong>
+  </div>
+  <p>Two side statuses: <strong>No Response</strong> (no reply after the full letter cycle) and <strong>Deceased</strong> (owner has died; the heir process takes over).</p>
+</section>
+
+<section id="s5">
+  <h2>5. Enrichment Queue</h2>
+  <p><strong>What it's for:</strong> new leads arrive with only an old, possibly outdated address. Enrichment is where you confirm a good current address (and phone) so letters actually reach someone. The queue lists every <strong>Scraped</strong> lead, biggest value first.</p>
+  <h3>How to enrich a lead</h3>
+  <ol>
+    <li>Click <strong>Look up</strong> to open a people-search site pre-filled with the person's name (new tab) and research their current address/phone.</li>
+    <li>Click <strong>Enrich</strong> to expand the row.</li>
+    <li>Fill in <strong>Confirmed address</strong> and <strong>Confirmed phone</strong>.</li>
+    <li>Set <strong>Confidence</strong> (HIGH / MID / LOW).</li>
+    <li>Choose an <strong>Outcome</strong>: <strong>Ready for outreach</strong> (moves the lead to Ready — it will now get a letter), <strong>Skip</strong> (archives it), or <strong>Deceased</strong>.</li>
+    <li>Click <strong>Save</strong>. The lead drops off the queue.</li>
+  </ol>
+  <div class="note"><strong>Note:</strong> confirming a good address here is what makes a lead eligible for letters. A lead with no confirmed address cannot be mailed.</div>
+</section>
+
+<section id="s6">
+  <h2>6. Import / IDI <span class="role">Admin only</span></h2>
+  <p><strong>What it's for:</strong> three related jobs on one page — (1) load leads you already have, (2) send leads out to <strong>IDI</strong> (an outside data service that finds the current owner/heir and address), and (3) bring IDI's results back in. Plus a one-time tool to migrate your old operations spreadsheet.</p>
+  <div class="note"><strong>Every tool works the same safe way:</strong> pick a file, click <strong>Preview</strong> to see what <em>would</em> happen (nothing changes yet), review the numbers, then click <strong>Confirm</strong>. Re-running is safe — existing leads are updated, not duplicated.</div>
+  <h3>Migrate operations workbook (top box)</h3>
+  <p>A one-time move of your full multi-tab operations spreadsheet — leads, letter history, and call log — all at once. Choose the file, click <strong>Preview</strong>, review the summary, then <strong>Confirm migration</strong>.</p>
+  <h3>1 · Import existing leads</h3>
+  <p>Load a spreadsheet (.xlsx or .csv) of leads you already have. Choose the file, <strong>Preview</strong>, then <strong>Confirm import</strong>. Matched accounts are updated; new ones are created; rows that already have good contact info come in as <strong>Ready</strong>.</p>
+  <h3>2 · Export for IDI</h3>
+  <p>Produces the spreadsheet to send to IDI (drop into their Dropbox). Choose which leads to export (<strong>Scraped</strong>, <strong>Enriching</strong>, or <strong>Ready</strong>) and click <strong>Download IDI export</strong>.</p>
+  <div class="note"><strong>Note:</strong> exporting <strong>Scraped</strong> leads automatically moves them to <strong>Enriching</strong> so you know they're out with IDI.</div>
+  <h3>3 · Import IDI results</h3>
+  <p>When IDI returns its enriched file, load it here. Choose the file, <strong>Preview</strong>, then <strong>Confirm import</strong>. Rows are matched by account number; the <strong>heir</strong> and <strong>confirmed address</strong> are written in and those leads advance to <strong>Ready</strong>. Rows that don't match an existing lead are reported and never created blindly.</p>
+  <p><strong>The IDI round-trip in plain terms:</strong> Export your leads → send to IDI → IDI finds the current person and address → import their results back → leads become Ready for letters.</p>
+</section>
+
+<section id="s7">
+  <h2>7. Letters and Cadence</h2>
+  <p><strong>What it's for:</strong> sends the timed sequence of direct-mail letters to owners (or their heirs), and keeps every letter legally compliant. The Letters area has three tabs: <strong>Print Queue</strong>, <strong>All Letters</strong>, and <strong>Templates</strong> <span class="role">Admin only</span>.</p>
+
+  <h3>Print Queue tab — the two-step mailing workflow</h3>
+  <p>This tab has two stacked lists that walk a letter from "ready to print" to "in the mail":</p>
+  <h4>Step 1 — Print queue</h4>
+  <ol>
+    <li>Tick the letters you want to print (or the header checkbox to select all).</li>
+    <li>Click <strong>Generate PDF Batch</strong>. A single combined PDF of the selected letters opens for you to print and mail.</li>
+  </ol>
+  <p>Letters with <strong>no confirmed address</strong> are flagged in red and can't be generated — fix the address on the lead first. Generating the batch moves those letters into the <strong>Awaiting mailing</strong> list below.</p>
+  <h4>Step 2 — Awaiting mailing</h4>
+  <p>After printing, the letters appear in an <strong>Awaiting mailing</strong> list (everything is pre-selected).</p>
+  <ol>
+    <li>Physically mail the printed batch.</li>
+    <li>Back in the app, leave the letters ticked (or adjust the selection) and click <strong>Mark as mailed</strong>.</li>
+  </ol>
+  <div class="note"><strong>Why this step matters:</strong> marking letters <strong>mailed</strong> is what starts the automatic follow-up timer. The Second and Final notices are scheduled from the date you mark them mailed — so confirm mailing promptly after the batch goes out.</div>
+
+  <h3>All Letters tab — history</h3>
+  <p>A searchable history of every letter. Filter by <strong>Status</strong> (queued / printed / mailed) and by time <strong>Range</strong> (7 / 30 / 90 days). Click a lead's name to open it.</p>
+
+  <h3>Templates tab — letter wording <span class="role">Admin only</span></h3>
+  <ol>
+    <li>Click a template (First, Second, or Final notice) to open the editor.</li>
+    <li>Edit the <strong>Subject</strong> and <strong>Body</strong>.</li>
+    <li>Use the <strong>Insert</strong> buttons for merge fields that auto-fill per recipient: <span class="ui">{Recipient Name}</span>, <span class="ui">{Confirmed Mailing Address}</span>, <span class="ui">{Property Type}</span>, <span class="ui">{Reported By}</span>.</li>
+    <li>Click <strong>Save</strong>.</li>
+  </ol>
+  <div class="warn"><strong>Compliance:</strong> Florida law (717.135) forbids certain wording in these letters. On save, the system checks for banned language — fee amounts, percentages, the words "contract," "contingency," "recovery agreement," and similar. If it finds any, the save is rejected and you must reword it.</div>
+
+  <h3>The letter cadence (timing)</h3>
+  <p>Once a lead is <strong>Ready</strong>, letters are scheduled automatically:</p>
+  <ul>
+    <li><strong>First Notice</strong> — queued as soon as the lead is Ready.</li>
+    <li><strong>Second Notice</strong> — <strong>14 days</strong> after the First Notice is marked mailed.</li>
+    <li><strong>Final Notice</strong> — <strong>14 days</strong> after the Second Notice is marked mailed (about day 28).</li>
+    <li><strong>No Response</strong> — <strong>14 days</strong> after the Final Notice is marked mailed (about day 42), the lead moves automatically to <strong>No Response</strong>.</li>
+  </ul>
+  <p>Each step depends on the previous letter being marked mailed in Step 2 above — that's the clock the timer counts from.</p>
+</section>
+
+<section id="s8">
+  <h2>8. Calls and Callbacks</h2>
+  <p><strong>What it's for:</strong> records every phone conversation with a lead and makes sure promised follow-up calls actually happen. The Calls area has two tabs — <strong>Callbacks</strong> and <strong>All Calls</strong> — plus a <strong>Log a call</strong> button.</p>
+  <h3>Logging a call</h3>
+  <ol>
+    <li>Click <strong>Log a call</strong>.</li>
+    <li><strong>Which line</strong> — JT's line, Turner's line, or Other.</li>
+    <li><strong>Direction</strong> — Inbound or Outbound.</li>
+    <li><strong>Answered by</strong> — who took the call. (Employees log as themselves; admins can pick any team member.)</li>
+    <li><strong>Date / time</strong> — defaults to now; change if logging after the fact.</li>
+    <li><strong>Link to a lead</strong> — start typing an owner's name and pick from the dropdown (optional; from a lead's page it's pre-filled and locked).</li>
+    <li><strong>Notes</strong> — what was said (at least 10 characters).</li>
+    <li><strong>Callback required?</strong> — tick if you promised to call back, then set the <strong>Callback due date</strong>.</li>
+    <li>Click <strong>Log call</strong>.</li>
+  </ol>
+  <h3>Callbacks tab — your follow-up worklist</h3>
+  <p>Every promised callback not yet done, prioritized: <strong>Overdue</strong> (red), <strong>Due Today</strong> (amber), then <strong>Upcoming</strong>. Read the notes, make the call, and click <strong>Mark Complete</strong> to clear it.</p>
+  <h3>All Calls tab</h3>
+  <p>Every call in a chosen time range. Filter by line, direction, and whether a callback was attached.</p>
+</section>
+
+<section id="s9">
+  <h2>9. Agreements and Claims <span class="role">Admin only</span></h2>
+  <p><strong>What it's for:</strong> when a lead responds and wants to proceed, this is where you create the legally required <strong>Recovery Agreement</strong>, capture the signature, and track the state claim through to payment. Open the lead → <strong>Agreement</strong> tab.</p>
+  <div class="warn"><strong>Prerequisite:</strong> you cannot create a Recovery Agreement until the representative details are completely filled in on the <strong>Settings</strong> page (section 10). If they're missing, the form shows a warning and the generate button stays disabled.</div>
+  <h3>Step 1 — Create the Recovery Agreement</h3>
+  <ol>
+    <li>Fill in <strong>Claim amount</strong> (pre-filled from the lead's value), <strong>Fee percentage</strong> (<strong>capped at 30% by law</strong> — the form blocks anything higher), <strong>Claimant name</strong>, and <strong>Claimant SSN / TIN</strong>. The calculated fee and net-to-claimant update automatically.</li>
+    <li>Confirm the <strong>representative</strong> box shows your details (from Settings).</li>
+    <li>Click <strong>Generate Agreement PDF</strong>. The PDF downloads for you to send to the claimant.</li>
+  </ol>
+  <div class="note"><strong>SSN handling:</strong> it's masked on screen (last 4 digits only) and stored encrypted, never in plain text. Handle the generated PDF carefully.</div>
+  <h3>Step 2 — Get it signed and upload it</h3>
+  <p>The claimant signs by hand and sends back a scan. Under the agreement summary, use <strong>Upload scanned signed PDF</strong> and click <strong>Upload signed</strong>. This marks the agreement signed and moves the lead to <strong>Signed</strong>.</p>
+  <h3>Step 3 — Record and track the claim</h3>
+  <ol>
+    <li>Optionally enter the <strong>State claim number</strong>, then click <strong>Record claim</strong> — the lead moves to <strong>Claim Filed</strong>.</li>
+    <li>As it progresses, update the <strong>Status</strong> (Preparing → Submitted → Under review → Approved → Paid, etc.), add the <strong>payout amount/date</strong>, and <strong>Save changes</strong>.</li>
+    <li><strong>Check State Status</strong> opens the state's claim-status site in a new tab.</li>
+  </ol>
+</section>
+
+<section id="s10">
+  <h2>10. Settings <span class="role">Admin only</span></h2>
+  <p><strong>What it's for:</strong> holds your "claimant's representative" identity and license details. These are legally required and get printed onto every Recovery Agreement.</p>
+  <p>Fill in <strong>Representative name</strong>, <strong>Mailing address</strong>, <strong>Email</strong>, <strong>Phone</strong>, <strong>License number</strong>, and <strong>License type</strong> (PI Class C, Florida CPA, or Florida Bar), then click <strong>Save settings</strong>.</p>
+  <div class="warn"><strong>Note:</strong> every field must be complete before any Recovery Agreement can be created. A green banner confirms you're ready; an amber banner warns something's missing.</div>
+</section>
+
+<section id="s11">
+  <h2>11. Audit Log &amp; History <span class="role">Admin only</span></h2>
+  <p><strong>What it's for:</strong> a permanent, tamper-proof record of everything that happened — who did what, when — for accountability and compliance.</p>
+  <p>The <strong>Audit Log</strong> lists entries with <strong>Timestamp</strong>, <strong>User</strong>, <strong>Action</strong>, <strong>Entity</strong>, and a <strong>Description</strong>. Filter by user, action type, or date range, and page through with Previous / Next.</p>
+  <div class="note"><strong>Note:</strong> entries are append-only — nothing here can be edited or deleted. Automatic actions (like the letter cadence) show as done by "System."</div>
+  <h3>Per-lead history</h3>
+  <p>You don't need the full Audit Log to see one lead's story — open any lead and use its <strong>History</strong> tab for a friendly, plain-English timeline (lead added, letters queued/printed/mailed, calls logged, agreement created/signed, claim filed, etc.).</p>
+</section>
+
+<section id="s12">
+  <h2>12. Team / User Management <span class="role">Admin only</span></h2>
+  <p><strong>What it's for:</strong> add and manage the people who can use the CRM. The Team page lists every user with name, email, role, active/inactive status, and last login.</p>
+  <h3>Inviting a new employee</h3>
+  <ol>
+    <li>Click the invite button in the Team header.</li>
+    <li>Enter <strong>First name</strong>, <strong>Last name</strong>, and <strong>Email</strong>.</li>
+    <li>Choose how they get their password: <strong>Send invite link</strong> (emailed link, expires in 48 hours) or <strong>Set password now</strong> (a temporary 12+ character password they must change on first login).</li>
+    <li>Click <strong>Send invite</strong>.</li>
+  </ol>
+  <h3>Managing a user</h3>
+  <p>Click a user's name to open their profile (personal stats and activity). Admin actions: <strong>Reset password</strong> (shows a new temporary password once — copy and share securely), <strong>Deactivate account</strong> (blocks login, keeps their data; you can't deactivate yourself), and <strong>Reactivate account</strong>.</p>
+</section>
+
+<section id="s13">
+  <h2>13. A Note on the Scraper</h2>
+  <p>The <strong>Run scraper</strong> button on the Leads page <span class="role">Admin only</span> is meant to pull new leads automatically from the Florida treasure-hunt website. <strong>This is not currently working</strong> — the state site blocks automated access behind a security check. For now, new leads come in through the <strong>Import / IDI</strong> page (bulk import and IDI results) rather than the scraper. Clicking Run scraper won't harm anything, but don't rely on it to add leads.</p>
+</section>
+
+<section id="quick">
+  <h2>Quick Reference — where do I…?</h2>
+  <table class="quickref">
+    <tr><td>Confirm a new lead's address?</td><td>Enrichment</td></tr>
+    <tr><td>Print letters to mail?</td><td>Letters → Print Queue (Step 1)</td></tr>
+    <tr><td>Tell the system a batch went out?</td><td>Letters → Print Queue → Awaiting mailing → Mark as mailed</td></tr>
+    <tr><td>Change letter wording?</td><td>Letters → Templates (admin)</td></tr>
+    <tr><td>Log a phone call / see who to call back?</td><td>Calls</td></tr>
+    <tr><td>Create a Recovery Agreement?</td><td>Open the lead → Agreement tab (fill Settings first)</td></tr>
+    <tr><td>Track a claim to payment?</td><td>Lead → Agreement tab → Claim tracking</td></tr>
+    <tr><td>Load leads or run the IDI round-trip?</td><td>Import / IDI (admin)</td></tr>
+    <tr><td>Add a staff member?</td><td>Team (admin)</td></tr>
+    <tr><td>Change my own password?</td><td>Profile</td></tr>
+  </table>
+</section>
+
+<p class="footer-note">JT Collective CRM — User Guide. This guide describes the standard workflow; screens may vary slightly as the app is updated. For anything unclear, check the per-lead <strong>History</strong> tab to see exactly what happened.</p>
+
+</body>
+</html>
