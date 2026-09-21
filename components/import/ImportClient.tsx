@@ -25,6 +25,7 @@ type ApiResult = {
 export function ImportClient() {
   return (
     <div className="space-y-6">
+      <BulkCard />
       <WorkbookCard />
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
         <UploadCard
@@ -42,6 +43,139 @@ export function ImportClient() {
         />
       </div>
     </div>
+  );
+}
+
+type BulkSummary = {
+  parsed: number;
+  inserted: number;
+  updated: number;
+  skippedNoId: number;
+  skippedNoOwner: number;
+  skippedLowValue: number;
+  errors: { rowNumber: number; message: string }[];
+};
+
+function BulkCard() {
+  const { toast } = useToast();
+  const [file, setFile] = useState<File | null>(null);
+  const [minValue, setMinValue] = useState('0');
+  const [result, setResult] = useState<{ dryRun: boolean; summary: BulkSummary } | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function send(dryRun: boolean) {
+    if (!file) {
+      toast('Choose a data file first', 'error');
+      return;
+    }
+    setBusy(true);
+    try {
+      const fd = new FormData();
+      fd.append('file', file);
+      fd.append('dryRun', String(dryRun));
+      fd.append('minValue', minValue || '0');
+      const res = await fetch('/api/leads/import-bulk', { method: 'POST', body: fd });
+      const data = (await res.json().catch(() => ({}))) as {
+        dryRun: boolean;
+        summary: BulkSummary;
+        error?: string;
+      };
+      if (!res.ok) {
+        toast(data.error ?? 'Bulk import failed', 'error');
+        return;
+      }
+      setResult(data);
+      if (!dryRun) {
+        toast(
+          `Imported: ${data.summary.inserted} new, ${data.summary.updated} updated`,
+          'success'
+        );
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const s = result?.summary;
+  return (
+    <Card className="space-y-3 ring-2 ring-emerald-100">
+      <div>
+        <h2 className="text-sm font-semibold text-gray-900">Bulk import — official state data</h2>
+        <p className="mt-1 text-xs text-gray-500">
+          Upload a Florida unclaimed-property data file (.csv or .xlsx). Rows are matched on Account
+          Number; new leads are created, existing ones are filled in — never duplicated. Handles large
+          files by streaming in batches. Always Preview first.
+        </p>
+        <p className="mt-1 text-xs text-amber-700">
+          For a very large state file (hundreds of thousands of rows or more), use the command-line
+          loader (<code className="font-mono">scripts/import-bulk.ts</code>) so it isn&apos;t limited
+          by the browser upload — see the deployment notes.
+        </p>
+      </div>
+
+      <div className="flex flex-wrap items-end gap-3">
+        <input
+          type="file"
+          accept=".csv,.txt,.tsv,.xlsx,.xls"
+          onChange={(e) => {
+            setFile(e.target.files?.[0] ?? null);
+            setResult(null);
+          }}
+          className="block flex-1 min-w-[240px] text-xs text-gray-600 file:mr-3 file:rounded-md file:border-0 file:bg-emerald-50 file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-emerald-700 hover:file:bg-emerald-100"
+        />
+        <label className="text-xs font-medium text-gray-700">
+          Min value ($)
+          <input
+            type="number"
+            min={0}
+            value={minValue}
+            onChange={(e) => setMinValue(e.target.value)}
+            className="mt-1 block w-28 rounded-md border border-gray-300 px-2 py-1.5 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+          />
+        </label>
+      </div>
+
+      <div className="flex gap-2">
+        <Button size="sm" variant="secondary" loading={busy} onClick={() => send(true)}>
+          Preview
+        </Button>
+        <Button size="sm" loading={busy} disabled={!result} onClick={() => send(false)}>
+          Confirm import
+        </Button>
+      </div>
+
+      {s && (
+        <div className="rounded-md bg-gray-50 ring-1 ring-gray-200 p-3 text-xs text-gray-700 space-y-2">
+          <p className="font-medium text-gray-900">{result!.dryRun ? 'Preview' : 'Import complete'}</p>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-1">
+            <span>Kept: {s.parsed}</span>
+            <span>New: {s.inserted}</span>
+            <span>Updated: {s.updated}</span>
+            <span className="text-gray-500">No account #: {s.skippedNoId}</span>
+            <span className="text-gray-500">No owner: {s.skippedNoOwner}</span>
+            <span className="text-gray-500">Below min $: {s.skippedLowValue}</span>
+          </div>
+          {result!.dryRun && (
+            <p className="text-gray-500">
+              In a dry run, all kept rows are shown as &ldquo;New&rdquo;; the split of new vs updated
+              is computed on Confirm.
+            </p>
+          )}
+          {s.errors.length > 0 && (
+            <details>
+              <summary className="cursor-pointer text-red-700">{s.errors.length} error(s)</summary>
+              <ul className="mt-1 max-h-40 overflow-auto">
+                {s.errors.slice(0, 50).map((e, i) => (
+                  <li key={i} className="text-red-700">
+                    row {e.rowNumber}: {e.message}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+        </div>
+      )}
+    </Card>
   );
 }
 

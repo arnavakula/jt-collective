@@ -151,6 +151,41 @@ workbook was run against prod: **1,541 leads, 11 batches (1,420 leads linked), 9
   copies of Research), `LETTER_CADENCE_TRACKER` / `SEND_NOW` / `Due Soon` (derived views the
   cadence engine recomputes).
 
+## Bulk official-data import (post Prompt 14 — "web scraper" → bulk import)
+
+**Decision:** direct scraping of fltreasurehunt.gov / claimyourcashfl.gov is not viable — it's an
+Azure AD B2C-authenticated JSON API (`upmisprodextapi.fldfs.com`) behind an F5 WAF, `fp-clientlib`
+fingerprinting, and a **conditional reCAPTCHA** that fired even on a single automated search. Leads
+are instead ingested from Florida's **official unclaimed-property data file** (public record) via a
+scalable bulk importer. This is faster (whole dataset at once), reliable, and above-board.
+
+New pieces (all built on the existing `CanonicalRow` + normalizers in `lib/import/columns.ts`):
+- `lib/import/columns.ts` — added FL/NAUPA header aliases + `buildFieldIndex()` / `canonicalizeRecord()`
+  (composite `owner_name` from last/first/middle, `original_address` from address lines + city/state/zip).
+- `lib/import/bulk.ts` — streaming, set-based upsert engine: `bulkImport(records, opts)`. Buffers into
+  batches, one multi-row `INSERT … ON CONFLICT (fl_property_id) DO UPDATE` per batch (COALESCE-fill base
+  fields, overwrite enrichment, `deceased` monotonic-OR — mirrors `lib/idi/match.ts`). Autocommit per
+  batch (memory-bounded, incremental), clamps to ≤4285 rows/statement (Postgres param limit), `xmax=0`
+  insert-vs-update counting, error cap 100.
+- `lib/import/stream.ts` — `csvRecordStream` (streaming, `csv-parse`) + `xlsxRecordStream` (SheetJS, for
+  smaller top-ups). Added dependency: `csv-parse@^7`.
+- `scripts/import-bulk.ts` — **the workhorse** for the large statewide file. Run against prod via the
+  Cloud SQL proxy (like the ops-workbook migration):
+  `TS_NODE_COMPILER_OPTIONS='{"module":"commonjs","moduleResolution":"node"}' npx ts-node --transpile-only -r tsconfig-paths/register scripts/import-bulk.ts <file> --commit [--min-value=100] [--delimiter=,] [--batch-size=1000]`
+  (omit `--commit` for a dry-run preview). Requires `DATABASE_URL` (point at the proxy).
+- `app/api/leads/import-bulk/route.ts` + the green **Bulk import** card on `/import` — UI path for
+  smaller top-up files (`requireAdmin`, dry-run preview → confirm).
+- Test: `scripts/test-bulk-import.ts` (no DB; run with the same ts-node prefix).
+
+Assumptions to verify against the **real** state file (adjust `HEADER_ALIASES` if they differ — nothing
+else changes):
+- [ ] Records with no owner name are **skipped** (`owner_name` is NOT NULL). If the file carries
+  business-name-only rows in a separate column, add a `business name` alias to `owner_name`.
+- [ ] `normalizeAccountNumber` keeps digits (drops a mixed alpha prefix if any digits are present). Fine
+  for numeric FL account numbers; revisit if the real property IDs are alphanumeric.
+- [ ] New rows land as `status='scraped'` (base data has no confirmed address) → they flow through the
+  normal Enrichment → IDI → letters pipeline.
+
 ## Deploy on Vercel
 
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.

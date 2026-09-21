@@ -210,6 +210,15 @@ background needed.</p>
   <h2>6. Import / IDI <span class="role">Admin only</span></h2>
   <p><strong>What it's for:</strong> three related jobs on one page — (1) load leads you already have, (2) send leads out to <strong>IDI</strong> (an outside data service that finds the current owner/heir and address), and (3) bring IDI's results back in. Plus a one-time tool to migrate your old operations spreadsheet.</p>
   <div class="note"><strong>Every tool works the same safe way:</strong> pick a file, click <strong>Preview</strong> to see what <em>would</em> happen (nothing changes yet), review the numbers, then click <strong>Confirm</strong>. Re-running is safe — existing leads are updated, not duplicated.</div>
+  <h3>Bulk import — official state data (this is how you get leads)</h3>
+  <p>This is the main way new leads enter the system. Take the Florida unclaimed-property data file you received from the state, and load it in the green <strong>Bulk import</strong> box at the top of the page:</p>
+  <ol>
+    <li>Choose the data file (<strong>.csv</strong> or <strong>.xlsx</strong>).</li>
+    <li>Optionally set a <strong>Min value ($)</strong> to ignore tiny properties (e.g. skip anything under $100).</li>
+    <li>Click <strong>Preview</strong> — it reads the whole file and reports how many leads it would add, update, or skip, without changing anything.</li>
+    <li>Review the numbers, then click <strong>Confirm import</strong>. New leads appear in <strong>Leads</strong> as <strong>Scraped</strong>, ready for enrichment and the letter cadence.</li>
+  </ol>
+  <div class="note"><strong>Very large files:</strong> the browser box handles typical files. For an extremely large statewide file (hundreds of thousands of rows or more), it's loaded with a one-time command-line tool instead — ask your technical contact to run <code>scripts/import-bulk.ts</code>. Same result, just not limited by the browser.</div>
   <h3>Migrate operations workbook (top box)</h3>
   <p>A one-time move of your full multi-tab operations spreadsheet — leads, letter history, and call log — all at once. Choose the file, click <strong>Preview</strong>, review the summary, then <strong>Confirm migration</strong>.</p>
   <h3>1 · Import existing leads</h3>
@@ -338,8 +347,9 @@ background needed.</p>
 </section>
 
 <section id="s13">
-  <h2>13. A Note on the Scraper</h2>
-  <p>The <strong>Run scraper</strong> button on the Leads page <span class="role">Admin only</span> is meant to pull new leads automatically from the Florida treasure-hunt website. <strong>This is not currently working</strong> — the state site blocks automated access behind a security check. For now, new leads come in through the <strong>Import / IDI</strong> page (bulk import and IDI results) rather than the scraper. Clicking Run scraper won't harm anything, but don't rely on it to add leads.</p>
+  <h2>13. Where leads come from (and a note on the scraper)</h2>
+  <p><strong>Leads come from the official state data file</strong>, loaded through the <strong>Bulk import</strong> box on the <strong>Import / IDI</strong> page (see section 6). That's the intended, reliable way to add leads: you request the unclaimed-property data from Florida, then import the file.</p>
+  <p>The old <strong>Run scraper</strong> button on the Leads page <span class="role">Admin only</span> tried to pull leads automatically from the state website. <strong>That approach is not used</strong> — the state site blocks automated access behind security checks (a CAPTCHA and bot protection), so it's unreliable. Use the bulk import instead. Clicking Run scraper won't harm anything, but it won't add leads.</p>
 </section>
 
 <section id="quick">
