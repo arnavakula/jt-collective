@@ -347,9 +347,14 @@ background needed.</p>
 </section>
 
 <section id="s13">
-  <h2>13. Where leads come from (and a note on the scraper)</h2>
-  <p><strong>Leads come from the official state data file</strong>, loaded through the <strong>Bulk import</strong> box on the <strong>Import / IDI</strong> page (see section 6). That's the intended, reliable way to add leads: you request the unclaimed-property data from Florida, then import the file.</p>
-  <p>The old <strong>Run scraper</strong> button on the Leads page <span class="role">Admin only</span> tried to pull leads automatically from the state website. <strong>That approach is not used</strong> — the state site blocks automated access behind security checks (a CAPTCHA and bot protection), so it's unreliable. Use the bulk import instead. Clicking Run scraper won't harm anything, but it won't add leads.</p>
+  <h2>13. Where leads come from</h2>
+  <p>All leads come from Florida's official unclaimed-property data file. There are two ways to bring it in — you don't have to do both:</p>
+  <ol>
+    <li><strong>Automatic (no file handling) — recommended.</strong> Once set up, the system pulls the latest data file on its own. On the <strong>Leads</strong> page <span class="role">Admin only</span>, click <strong>Fetch latest leads</strong> to pull it on demand, or let the scheduled job refresh it in the background on a set cadence. New leads appear automatically — no upload.</li>
+    <li><strong>Manual upload — always available as a fallback.</strong> On the <strong>Import / IDI</strong> page, use the green <strong>Bulk import</strong> box to upload a data file yourself (section 6). Handy for a one-off file or before the automatic source is configured.</li>
+  </ol>
+  <div class="note"><strong>Setup note:</strong> the automatic fetch needs a data-source location configured once by your technical contact (where Florida provides the file). Until that's set, use the manual upload. Either way, the data is processed identically.</div>
+  <p><strong>Why not scrape the state website directly?</strong> The public search site blocks automated access behind security checks (a CAPTCHA and bot protection), so scraping it is unreliable. Pulling the official data file is faster, complete, and dependable — so that's what the system does.</p>
 </section>
 
 <section id="quick">

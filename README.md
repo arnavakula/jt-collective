@@ -186,6 +186,29 @@ else changes):
 - [ ] New rows land as `status='scraped'` (base data has no confirmed address) → they flow through the
   normal Enrichment → IDI → letters pipeline.
 
+### Automated fetch (no manual upload)
+
+So operators don't have to upload a CSV, the same engine can pull the official file itself:
+- `lib/import/fetch.ts` — `bulkImportFromSource()` downloads a configured source and streams it through
+  `bulkImport` (CSV streamed; xlsx buffered). Config (env): **`BULK_DATA_URL`** (the file URL),
+  optional **`BULK_DATA_AUTH_HEADER`** (`"x-api-key: …"` or `"Authorization: Bearer …"`), and
+  `MIN_VALUE_THRESHOLD`.
+- On-demand: `POST /api/leads/fetch-bulk` (`requireAdmin`) — backs the **Fetch latest leads** button on
+  the Leads page (repurposed from the old "Run scraper" button, `components/leads/ScrapeButton.tsx`).
+- Scheduled: `POST /api/cron/import-bulk` (gated by `CRON_SECRET`, same as cadence). Point Cloud
+  Scheduler at it on the cadence the state refreshes the data.
+- **Middleware fix:** the matcher now excludes `/api/cron/*` (`/api/((?!auth/|cron/).*)`) so Scheduler
+  can reach cron routes without a session cookie — previously it would have 401'd `/api/cron/cadence`
+  before the `CRON_SECRET` check (latent bug, now fixed for both cron routes).
+
+To turn it on: set `BULK_DATA_URL` (+ auth header if needed) in the deployed env, redeploy, then either
+click **Fetch latest leads** or create the Scheduler job. Until `BULK_DATA_URL` is set the button/cron
+return a clear "no source configured" error and the manual upload keeps working.
+
+- [ ] **Needs the real data-source location** (a stable HTTPS URL / signed URL / bucket the state or
+  the bureau provides). Direct scraping of the public site is not viable (B2C + WAF + conditional
+  reCAPTCHA — see above). Zipped sources aren't supported yet (point at a `.csv`/`.xlsx`).
+
 ## Deploy on Vercel
 
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.

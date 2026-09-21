@@ -37,6 +37,8 @@ export async function middleware(request: NextRequest) {
 export const config = {
   matcher: [
     '/dashboard/:path*',
-    '/api/((?!auth/).*)',
+    // Exclude /api/auth/* (login) and /api/cron/* (Cloud Scheduler calls these
+    // with no session cookie; they self-gate via CRON_SECRET).
+    '/api/((?!auth/|cron/).*)',
   ],
 };

@@ -24,13 +24,18 @@ SMTP_USER=
 SMTP_PASS=
 FROM_EMAIL=noreply@jtcollective.com
 
-# Scraper
-SCRAPER_SERVICE_URL=           # Internal Cloud Run URL for the scraper service
-SCRAPER_SECRET=                # Shared secret for the scraper trigger endpoint
+# Lead ingestion (automated bulk-data fetch — the "Fetch latest leads" button
+# and /api/cron/import-bulk both read these)
+BULK_DATA_URL=                 # URL of the official FL unclaimed-property data file (.csv/.txt/.tsv or .xlsx)
+BULK_DATA_AUTH_HEADER=         # Optional single auth header for that URL, e.g. "x-api-key: abc" or "Authorization: Bearer <token>"
 MIN_VALUE_THRESHOLD=100        # Minimum FL property value to import
 
+# Scraper (legacy Playwright service — superseded by the bulk-data fetch above)
+SCRAPER_SERVICE_URL=           # Internal Cloud Run URL for the scraper service
+SCRAPER_SECRET=                # Shared secret for the scraper trigger endpoint
+
 # Cron
-CRON_SECRET=                   # Secret for /api/cron/cadence — must match Cloud Scheduler header
+CRON_SECRET=                   # Secret for /api/cron/cadence AND /api/cron/import-bulk — must match Cloud Scheduler header
 
 # Representative credentials (can also be set via the in-app Settings page; DB values win)
 REP_NAME=

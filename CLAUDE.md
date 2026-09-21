@@ -68,8 +68,25 @@ JWT (HS256, `jose`) signed with `JWT_SECRET`, stored in the `jtcrm_session` cook
 - Shared UI primitives live in `components/ui/`; feature components are grouped by domain (`components/leads/`, `components/letters/`, etc.).
 - The `prompts/` dir contains the original build spec (01–10); README "Pending setup" sections track deferred work per prompt — consult them before touching cadence, agreements, or deployment.
 
-## Scraper status (important)
-The scraper currently inserts **0 records**: `fltreasurehunt.gov` gates every search behind Google reCAPTCHA, and result-table selectors are unverified (the DOM is only inspectable after a captcha pass). See the top-of-file note in `scraper/src/scrape.ts` for the three resolution paths (captcha-solving service, bulk-data/FOIA import, or manual-paste). Input field IDs are session-suffixed — always use `name^="..."` prefix selectors, never exact IDs.
+## Lead ingestion (important)
+Leads are ingested from **Florida's official unclaimed-property data file**, not by scraping.
+Direct scraping of fltreasurehunt.gov / claimyourcashfl.gov is not viable: it's an Azure AD B2C-
+authenticated JSON API (`upmisprodextapi.fldfs.com`) behind an F5 WAF, `fp-clientlib` fingerprinting,
+and a **conditional reCAPTCHA** (fires even on a single automated search). The Playwright service in
+`scraper/` is superseded and inserts 0 records.
+
+Two ingestion entry points, both streaming the file through the shared `lib/import/bulk.ts` engine
+(batched `INSERT … ON CONFLICT`, memory-bounded):
+- **Manual/large:** the CLI `scripts/import-bulk.ts` (run via the Cloud SQL proxy) and the `/import`
+  page's **Bulk import** card (`POST /api/leads/import-bulk`).
+- **Automated (no upload):** `lib/import/fetch.ts::bulkImportFromSource()` pulls a configured
+  `BULK_DATA_URL` and imports it — on demand via `POST /api/leads/fetch-bulk` (the **Fetch latest
+  leads** button, `components/leads/ScrapeButton.tsx`) or on a schedule via `POST /api/cron/import-bulk`
+  (gated by `CRON_SECRET`). Column mapping (incl. FL/NAUPA composite name/address) lives in
+  `lib/import/columns.ts`. Requires `BULK_DATA_URL` (+ optional `BULK_DATA_AUTH_HEADER`) in the env.
+
+Note: `middleware.ts`'s matcher excludes `/api/cron/*` so Cloud Scheduler can reach cron routes without
+a session cookie (they self-gate on `CRON_SECRET`).
 
 ## Environment
 Required: `DATABASE_URL`, `JWT_SECRET`. Feature-gated: `ENCRYPTION_KEY` (agreements), `CRON_SECRET` (cadence cron), `SCRAPER_SECRET` (scraper trigger), `GCS_BUCKET_NAME` (PDF storage), `NEXT_PUBLIC_APP_URL`, `EMAIL_PROVIDER`/`FROM_EMAIL`/SMTP vars (`lib/email.ts`). Full list in `docs/env-vars.md`; deploy details in `docs/deployment.md`. Local config goes in `.env.local`.
